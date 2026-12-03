@@ -131,3 +131,9 @@ forms.registo.addEventListener('submit', e => {
     mensagem('Dados válidos. O registo ainda não está ligado ao servidor.');
   }
 });
+
+import {LeafletMap, TileLayer, Marker} from 'leaflet'; 
+const map = new LeafletMap('mapa').setView([38.76110841634406, -9.160902620702382], 15); 
+new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
