@@ -11,7 +11,7 @@ const buracosExemplo = [
 ];
 
 // ---------- Lista de buracos ----------
-const lista = document.getElementById('lista');
+/*const lista = document.getElementById('lista');
 lista.innerHTML = buracosExemplo.map(b => `
   <article class="cartao">
     <div class="foto" aria-hidden="true"><i></i></div>
@@ -21,7 +21,7 @@ lista.innerHTML = buracosExemplo.map(b => `
       <span class="estado ${b.estado.toLowerCase()}">${b.estado}</span>
     </div>
   </article>`).join('');
-
+*/
 // ---------- Contadores ----------
 const reportados = buracosExemplo.length;
 const reparados = buracosExemplo.filter(b => b.estado === 'Fechado').length;
@@ -37,9 +37,9 @@ function contar(id, alvo) {
     if (n >= alvo) clearInterval(passo);
   }, 120);
 }
-contar('n-reportados', reportados);
-contar('n-reparados', reparados);
-contar('n-abertos', abertos);
+contar('n-reportados', 0);
+contar('n-reparados', 0);
+contar('n-abertos', 0);
 
 // ---------- Janela login / registo ----------
 const fundo = document.getElementById('fundo');

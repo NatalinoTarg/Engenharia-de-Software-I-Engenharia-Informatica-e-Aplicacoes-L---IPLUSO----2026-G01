@@ -108,3 +108,13 @@ input.invalido{border-color:var(--erro)}
   html{scroll-behavior:auto}
   .hero h1{animation:none}
 }
+
+.mapa{
+  width: 1000px;
+  height: 1000px;
+  background-color: #ffffff;
+}
+img {
+  width: 650px;
+  height: 650px;
+}
