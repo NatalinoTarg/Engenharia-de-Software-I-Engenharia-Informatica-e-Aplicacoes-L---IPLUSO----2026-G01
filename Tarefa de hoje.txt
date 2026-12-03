@@ -13,7 +13,7 @@ Done
 7.	Create a pull request to developer in GitHub
 Done
 8.	Merge pull request and pull changes onto the local repository
-
+Done
 9.	Create and checkout a branch called hotfix using VSCode extension from a commit in main
 
 10.	Add a file to the branch named conflict-file.txt with content ”branch hotfix”
