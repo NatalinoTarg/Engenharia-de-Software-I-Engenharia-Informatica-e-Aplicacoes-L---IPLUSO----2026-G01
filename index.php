@@ -38,10 +38,13 @@ $logado = isset($_SESSION['user_id']);
     <div class="hero-texto">
       <h1>BURAKA</h1>
       <p class="lema">Viste um buraco na estrada? Fotografa, marca no mapa e avisa toda a gente.</p>
-      <div class="hero-acoes">
-        <button class="btn btn-amarelo btn-grande" data-abrir="registo">Criar conta</button>
-        <button class="btn btn-contorno btn-grande" data-abrir="login">Já tenho conta</button>
-      </div>
+      <?php if ($logado): ?>
+      <?php else: ?>
+        <div class="hero-acoes">
+          <button class="btn btn-amarelo btn-grande" data-abrir="registo">Criar conta</button>
+          <button class="btn btn-contorno btn-grande" data-abrir="login">Já tenho conta</button>
+        </div>
+      <?php endif; ?>
       
     </div>
     <div>
