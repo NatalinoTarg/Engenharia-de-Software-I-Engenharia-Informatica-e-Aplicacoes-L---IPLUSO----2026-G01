@@ -113,6 +113,7 @@ input.invalido{border-color:var(--erro)}
   width: 1000px;
   height: 1000px;
   background-color: #ffffff;
+  z-index: 4;
 }
 img {
   width: 650px;
