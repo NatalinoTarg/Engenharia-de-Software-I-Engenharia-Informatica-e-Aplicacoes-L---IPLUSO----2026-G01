@@ -1,24 +1,15 @@
 <?php
 session_start();
 header('Content-Type: application/json; charset=utf-8');
-
+require __DIR__ . '/conexao.php';
 function responder($ok, $msg, $extra = []) {
     echo json_encode(array_merge(['ok' => $ok, 'mensagem' => $msg], $extra));
     exit;
 }
 
-$host = "localhost";
-$dbname = "test";
-$dbuser = "root";
-$dbpass = "";
 
 try {
-    $pdo = new PDO(
-        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
-        $dbuser,
-        $dbpass,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-    );
+   
 
     $email    = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
