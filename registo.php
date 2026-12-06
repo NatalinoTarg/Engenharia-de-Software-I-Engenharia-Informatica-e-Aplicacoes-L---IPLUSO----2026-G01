@@ -1,8 +1,11 @@
 <?php
-$host = "localhost";
-$dbname = "test";
-$dbuser = "root";
-$dbpass = "";
+session_start();
+header('Content-Type: application/json; charset=utf-8');
+require __DIR__ . '/conection.php';
+function responder($ok, $msg, $extra = []) {
+    echo json_encode(array_merge(['ok' => $ok, 'mensagem' => $msg], $extra));
+    exit;
+}
 
 try {
     $pdo = new PDO(
@@ -13,25 +16,15 @@ try {
     );
 
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
     $username = trim($_POST["username"] ?? "");
-    if (strlen($username) < 3) {
-    exit("Nome de utilizador inválido.");
-}
-    $email = trim($_POST["email"] ?? "");
+    $email    = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
-     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        exit("Email inválido.");
-    }
+    
+    if (strlen($username) < 3) responder(false, "Nome de utilizador inválido.");
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) responder(false, "Email inválido.");
+    if (strlen($password) < 8) responder(false, "A palavra-passe deve ter pelo menos 8 caracteres.");
 
-    if (strlen($password) < 8) {
-        exit("A password deve ter pelo menos 8 caracteres.");
-    }
-
-    $passwordHash = password_hash(
-        $password,
-        PASSWORD_DEFAULT
-    );
+    $passwordHash = password_hash($password,  PASSWORD_DEFAULT );
 
     $sql = "INSERT INTO users (username,email, password)
             VALUES (:username, :email, :password)";
@@ -42,9 +35,15 @@ try {
         ":email" => $email,
         ":password" => $passwordHash
     ]);
+     session_regenerate_id(true);
+    $_SESSION['user_id']  = $pdo->lastInsertId();
+    $_SESSION['username'] = $username;
 
-    echo "Registo completo.";
-} catch (PDOException $error) {
-    echo "Database error: " . $error->getMessage();
+    responder(true, "Registo completo!", ['redirect' => 'index.php']);
+} catch (PDOException $e) {
+    // 23000 = violação de UNIQUE (email/username já existe)
+    if ($e->getCode() === '23000') {
+        responder(false, "Esse email ou nome de utilizador já está registado.");
+    }
+    responder(false, "Erro na base de dados.");
 }
-?>

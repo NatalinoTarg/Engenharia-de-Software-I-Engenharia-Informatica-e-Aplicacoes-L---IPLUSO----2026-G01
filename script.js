@@ -116,17 +116,33 @@ function mensagem(texto) {
   aviso.hidden = false;
 }
 
-forms.login.addEventListener('submit', e => {
+forms.login.addEventListener('submit', async e => {
   e.preventDefault();
-  if (validarLogin(e.target)) {
-    // Aqui vai o pedido ao servidor (RF01).
-    fetch('registo.php', { method: 'POST', body: new FormData(e.target) })
+  if (!validarLogin(e.target)) return;
+
+  try {
+    const resp = await fetch('login.php', {
+      method: 'POST',
+      body: new FormData(e.target)
+    });
+    const texto = await resp.text();
+    console.log('Resposta do servidor:', texto);
+
+    const dados = JSON.parse(texto);
+
+    if (dados.ok) {
+      window.location.href = dados.redirect;
+    } else {
+      mensagem(dados.mensagem);
+    }
+  } catch (err) {
+    console.error(err);
+    mensagem('Erro de ligação ao servidor.');
   }
 });
 
-
   
-  forms.registo.addEventListener('submit', async e => {
+ forms.registo.addEventListener('submit', async e => {
   e.preventDefault();
   if (!validarRegisto(e.target)) return;
 
@@ -135,11 +151,26 @@ forms.login.addEventListener('submit', e => {
       method: 'POST',
       body: new FormData(e.target)
     });
-    mensagem(await resp.text());
+    const dados = await resp.json();
+
+    if (dados.ok) {
+      mostrarSucesso(dados.mensagem, dados.redirect);
+    } else {
+      mensagem(dados.mensagem);
+    }
   } catch {
     mensagem('Erro de ligação ao servidor.');
   }
 });
+function mostrarSucesso(texto, destino) {
+  const janela = document.querySelector('.janela');
+  janela.innerHTML = `
+    <div class="sucesso">
+      <h2>${texto}</h2>
+      <p>A conta foi criada e já tens sessão iniciada. A redirecionar…</p>
+    </div>`;
+  setTimeout(() => { window.location.href = destino; }, 2000);
+}
 import {LeafletMap, TileLayer, Marker} from 'leaflet'; 
 const map = new LeafletMap('mapa').setView([38.76110841634406, -9.160902620702382], 15); 
 new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
