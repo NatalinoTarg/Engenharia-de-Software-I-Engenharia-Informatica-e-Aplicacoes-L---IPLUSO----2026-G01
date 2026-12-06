@@ -58,7 +58,7 @@
 
   <section class="secao" id="recentes">
     <h2>Buracos recentes</h2>
-    <div class="mapa" id="mapa" style="overflow: hidden;">></div>
+    <div class="mapa" id="mapa" style="overflow: hidden;"></div>
   </section>
 </main>
 
@@ -89,9 +89,9 @@
       <p class="trocar">Ainda não tens conta? <button type="button" class="link" data-abrir="registo">Criar conta</button></p>
     </form>
 
-    <form id="form-registo" novalidate hidden>
+    <form action="registo.php" id="form-registo" novalidate hidden method="POST">
       <label>Nome de utilizador
-        <input type="text" name="nome" autocomplete="username" required minlength="3">
+        <input type="text" name="username" autocomplete="username" required minlength="3">
         <small class="erro"></small>
       </label>
       <label>Email
