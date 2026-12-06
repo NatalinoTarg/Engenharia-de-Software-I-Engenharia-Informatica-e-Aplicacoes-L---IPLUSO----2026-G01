@@ -102,9 +102,9 @@ function validarLogin(f) {
 }
 
 function validarRegisto(f) {
-  const { nome, email, password, password2 } = f.elements;
+  const { username, email, password, password2 } = f.elements;
   let ok = true;
-  ok = erro(nome, nome.value.trim().length >= 3 ? '' : 'Usa pelo menos 3 caracteres.') && ok;
+  ok = erro(username, username.value.trim().length >= 3 ? '' : 'Usa pelo menos 3 caracteres.') && ok;
   ok = erro(email, emailValido(email.value) ? '' : 'Escreve um email válido.') && ok;
   ok = erro(password, password.value.length >= 8 ? '' : 'Usa pelo menos 8 caracteres.') && ok;
   ok = erro(password2, password2.value === password.value ? '' : 'As palavras-passe não coincidem.') && ok;
@@ -120,18 +120,26 @@ forms.login.addEventListener('submit', e => {
   e.preventDefault();
   if (validarLogin(e.target)) {
     // Aqui vai o pedido ao servidor (RF01).
-    mensagem('Dados válidos. O login ainda não está ligado ao servidor.');
+    fetch('registo.php', { method: 'POST', body: new FormData(e.target) })
   }
 });
 
-forms.registo.addEventListener('submit', e => {
+
+  
+  forms.registo.addEventListener('submit', async e => {
   e.preventDefault();
-  if (validarRegisto(e.target)) {
-    // Aqui vai o pedido ao servidor (RF01).
-    mensagem('Dados válidos. O registo ainda não está ligado ao servidor.');
+  if (!validarRegisto(e.target)) return;
+
+  try {
+    const resp = await fetch('registo.php', {
+      method: 'POST',
+      body: new FormData(e.target)
+    });
+    mensagem(await resp.text());
+  } catch {
+    mensagem('Erro de ligação ao servidor.');
   }
 });
-
 import {LeafletMap, TileLayer, Marker} from 'leaflet'; 
 const map = new LeafletMap('mapa').setView([38.76110841634406, -9.160902620702382], 15); 
 new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
