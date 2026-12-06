@@ -1,9 +1,5 @@
 <?php
-$host   = "localhost";
-$dbname = "test";
-$dbuser = "root";
-$dbpass = "";
-
+require __DIR__ . '/connection.php';
 try {
     $pdo = new PDO(
         "mysql:host=$host;dbname=$dbname;charset=utf8mb4",

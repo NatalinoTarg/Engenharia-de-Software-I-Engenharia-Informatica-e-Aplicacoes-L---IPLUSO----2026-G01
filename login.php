@@ -1,7 +1,7 @@
 <?php
 session_start();
 header('Content-Type: application/json; charset=utf-8');
-require __DIR__ . '/conection.php';
+require __DIR__ . '/db.php';
 function responder($ok, $msg, $extra = []) {
     echo json_encode(array_merge(['ok' => $ok, 'mensagem' => $msg], $extra));
     exit;
