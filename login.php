@@ -9,8 +9,6 @@ function responder($ok, $msg, $extra = []) {
 
 
 try {
-   
-
     $email    = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
 
