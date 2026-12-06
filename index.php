@@ -1,3 +1,7 @@
+<?php
+session_start();
+$logado = isset($_SESSION['user_id']);
+?>
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
@@ -18,10 +22,15 @@
 <header class="topo">
   <a href="#inicio" class="logo">BURAKA</a>
   <nav aria-label="Principal">
-    <a href="#recentes">Buracos recentes</a>
+  <a href="#recentes">Buracos recentes</a>
+  <?php if ($logado): ?>
+    <span>Olá, <?= htmlspecialchars($_SESSION['username']) ?></span>
+    <a class="btn btn-contorno" href="logout.php">Terminar sessão</a>
+  <?php else: ?>
     <button class="btn btn-texto" data-abrir="login">Iniciar sessão</button>
     <button class="btn btn-amarelo" data-abrir="registo">Criar conta</button>
-  </nav>
+  <?php endif; ?>
+</nav>
 </header>
 
 <main id="inicio">
@@ -89,7 +98,7 @@
       <p class="trocar">Ainda não tens conta? <button type="button" class="link" data-abrir="registo">Criar conta</button></p>
     </form>
 
-    <form action="registo.php" id="form-registo" novalidate hidden method="POST">
+    <form  id="form-registo" novalidate hidden>
       <label>Nome de utilizador
         <input type="text" name="username" autocomplete="username" required minlength="3">
         <small class="erro"></small>
