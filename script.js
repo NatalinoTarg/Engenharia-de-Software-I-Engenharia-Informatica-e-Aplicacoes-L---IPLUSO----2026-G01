@@ -141,8 +141,8 @@ forms.login.addEventListener('submit', async e => {
   }
 });
 
-  
- forms.registo.addEventListener('submit', async e => {
+
+forms.registo.addEventListener('submit', async e => {
   e.preventDefault();
   if (!validarRegisto(e.target)) return;
 
@@ -171,8 +171,109 @@ function mostrarSucesso(texto, destino) {
     </div>`;
   setTimeout(() => { window.location.href = destino; }, 2000);
 }
-import {LeafletMap, TileLayer, Marker} from 'leaflet'; 
-const map = new LeafletMap('mapa').setView([38.76110841634406, -9.160902620702382], 15); 
+//coordenadas mapa: 38.76110841634406, -9.160902620702382], 15
+
+import { LeafletMap, TileLayer, GeoJSON, Marker, Popup } from 'leaflet';
+
+const map = new LeafletMap('mapa').setView([38.76110841634406, -9.160902620702382], 15);
+map.setMinZoom(11);
+
+// 1. painel das estradas ABAIXO dos tiles
+map.createPane('estradas');
+map.getPane('estradas').style.zIndex = 250;
+map.getPane('tilePane').style.zIndex = 300;   // por defeito é 200
+
+// 2. mapa base do OSM (opacidade total, o CSS faz a fusão)
 new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      }).addTo(map);
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+
+// ---------- estradas públicas ----------
+const segmentos = [];
+const R = 6378137;
+const proj = (lat, lng) => {
+  const k = Math.cos(38.75 * Math.PI / 180);
+  return [lng * Math.PI / 180 * R * k, lat * Math.PI / 180 * R];
+};
+
+let camada;
+
+fetch('/buraka/estradas.geojson')
+  .then(r => r.json())
+  .then(data => {
+    camada = new GeoJSON(data, {
+      pane: 'estradas',
+      style: { color: '#f5c518', weight: 5, opacity: 1 },
+      onEachFeature: (f, layer) => {
+        if (f.properties?.name) layer.bindTooltip(f.properties.name, { sticky: true });
+      }
+    }).addTo(map);
+    const limites = camada.getBounds();
+    map.setMaxBounds(limites.pad(0.05));           
+    map.setMinZoom(map.getBoundsZoom(limites));     
+
+    data.features.forEach(f => {
+      if (f.geometry.type !== 'LineString') return;
+      const c = f.geometry.coordinates;
+      for (let i = 0; i < c.length - 1; i++) {
+        segmentos.push({
+          a: proj(c[i][1], c[i][0]),
+          b: proj(c[i + 1][1], c[i + 1][0]),
+          la: c[i], lb: c[i + 1],
+          nome: f.properties?.name || 'Via sem nome'
+        });
+      }
+    });
+  });
+
+// espessura conforme o zoom
+map.on('zoomend', () => {
+  if (!camada) return;
+  const z = map.getZoom();
+  camada.setStyle({ weight: z >= 17 ? 12 : z >= 15 ? 7 : 3 });
+});
+
+// maisProximo(...) e map.on('click', ...) ficam exatamente como já tens
+
+// ponto mais próximo num segmento
+function maisProximo(lat, lng) {
+  const p = proj(lat, lng);
+  let melhor = { dist: Infinity };
+  for (const s of segmentos) {
+    const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1];
+    const len2 = dx * dx + dy * dy;
+    let t = len2 ? ((p[0] - s.a[0]) * dx + (p[1] - s.a[1]) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const d = Math.hypot(p[0] - (s.a[0] + t * dx), p[1] - (s.a[1] + t * dy));
+    if (d < melhor.dist) {
+      melhor = {
+        dist: d,
+        lat: s.la[1] + t * (s.lb[1] - s.la[1]),
+        lng: s.la[0] + t * (s.lb[0] - s.la[0]),
+        nome: s.nome
+      };
+    }
+  }
+  return melhor;
+}
+
+// ---------- selecionar no mapa ----------
+const MAX_METROS = 20;
+let marcador = null;
+
+map.on('click', e => {
+  const r = maisProximo(e.latlng.lat, e.latlng.lng);
+  if (r.dist > MAX_METROS) {
+    new Popup().setLatLng(e.latlng)
+      .setContent('Seleciona um ponto numa estrada pública.')
+      .openOn(map);
+    return;
+  }
+
+  if (marcador) map.removeLayer(marcador);
+  marcador = new Marker([r.lat, r.lng]).addTo(map)
+    .bindPopup(r.nome).openPopup();
+
+  document.getElementById('lat').value = r.lat.toFixed(6);
+  document.getElementById('lng').value = r.lng.toFixed(6);
+});

@@ -120,3 +120,6 @@ img {
   height: 650px;
 }
 .sucesso { text-align: center; padding: 2rem 1rem; }
+.leaflet-tile-pane {
+  mix-blend-mode: multiply;
+}
